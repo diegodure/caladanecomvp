@@ -293,6 +293,14 @@ class UserModel {
   async userBUSDDepositCheck() {
     return mockData.getPendingDeposits();
   }
+
+  async getSettings(data) {
+    return mockData.getUserSettings(data.user_id);  
+  }
+
+  async updateSettings(data) {
+    return mockData.updateUserSettings(data.user_id, data.settings);
+  }
 }
 
 module.exports = new UserModel();

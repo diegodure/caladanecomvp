@@ -18,6 +18,9 @@ class MockDataService {
     this.tickets = new Map();
     this.ticketMessages = new Map();
     this.sessions = new Map();
+
+    //added settings store
+    this.settings = new Map();
     
     // Initialize with sample data
     this.initializeSampleData();
@@ -114,6 +117,7 @@ class MockDataService {
       tickets: 1,
       ticketMessages: 1,
     };
+
   }
 
   // User operations
@@ -589,6 +593,25 @@ class MockDataService {
 
   getAllStaking() {
     return Array.from(this.staking.values()).sort((a, b) => b.id - a.id);
+  }
+
+  getUserSettings(userId) {
+    const id = parseInt(userId);
+    if (!this.settings.has(id)) {
+      return {
+        notifications: true,
+        dark_mode: false,
+      };
+    }
+    return this.settings.get(id);
+  }
+
+  updateUserSettings(userId, newSettings) {
+    const id = parseInt(userId);
+    const currentSettings = this.getUserSettings(id);
+    const updated = { ...currentSettings, ...newSettings };
+    this.settings.set(id, updated);
+    return updated;
   }
 }
 

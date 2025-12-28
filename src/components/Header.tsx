@@ -7,6 +7,7 @@ import Button from "../UI/Button";
 import { useWeb3React } from "@web3-react/core";
 import ConnectWallet from "./auth/ConnectWallet";
 import { AuthContext, ActionTypes } from "../contexts/AuthContext";
+import { getUserSettings, updateUserSettings, UserSettings } from "../services/userService";
 // const style = {
 //   position: "absolute" as "absolute",
 //   top: "50%",
@@ -33,6 +34,27 @@ export function Header() {
       setIsAuthModalOpen(false);
     }
   }, [account, selectedWallet]);
+
+  const [showSettings, setShowSettings] = useState(false);
+  const [userSettings, setUserSettings] = useState<UserSettings | null>(null);
+  
+
+  const handleOpenSettings = async () => {
+      try {
+        const res = await getUserSettings();
+        setUserSettings(res.data);
+        setShowSettings(true);
+      } catch (err) {
+        console.error("Error loading settings", err);
+      }
+    };
+  
+    const handleToggleSetting = async (key: keyof UserSettings) => {
+      if (!userSettings) return;
+      const updated = { ...userSettings, [key]: !userSettings[key] };
+      setUserSettings(updated);
+      await updateUserSettings(updated); // Actualiza en el backend
+    };
 
   return (
     <>
@@ -101,6 +123,13 @@ export function Header() {
             customStyle=" w-40 text-ellipsis overflow-hidden whitespace-nowrap "
             title={account ? account : ""}
           />
+          <Button
+                    color="default"
+                    label="Settings"
+                    size={"sm"}
+                    customStyle="!text-white ml-auto bg-gray-700"
+                    onClick={handleOpenSettings}
+                  />
           <ConnectWallet
             isModalOpen={isAuthModalOpen}
             setIsModalOpen={setIsAuthModalOpen}
@@ -108,6 +137,33 @@ export function Header() {
           />
         </div>
       </div>
+      {showSettings && userSettings && (
+        <div className="absolute right-20 top-16 z-50 bg-black border border-gray-700 p-6 rounded-xl shadow-2xl w-80">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-white font-bold">User Settings</h3>
+            <button onClick={() => setShowSettings(false)} className="text-gray-400">X</button>
+          </div>
+          
+          <div className="space-y-4">
+            <div className="flex justify-between">
+              <span className="text-gray-300">Notifications</span>
+              <input 
+                type="checkbox" 
+                checked={userSettings.notifications} 
+                onChange={() => handleToggleSetting('notifications')}
+              />
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-300">Dark Mode</span>
+              <input 
+                type="checkbox" 
+                checked={userSettings.dark_mode} 
+                onChange={() => handleToggleSetting('dark_mode')}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
